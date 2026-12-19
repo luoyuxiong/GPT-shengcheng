@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>今天不想努力 · GPT 小玩具</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      background: radial-gradient(circle at 15% 15%, #ffe4ec, transparent 35%),
+                  radial-gradient(circle at 85% 80%, #dcecff, transparent 35%), #f7f7fb;
+      color: #29283a;
+    }
+    main {
+      width: min(100%, 520px); padding: 34px; border: 1px solid #ffffff;
+      border-radius: 28px; background: #ffffffd9; box-shadow: 0 24px 70px #4b47701a;
+      text-align: center;
+    }
+    .emoji { font-size: 52px; }
+    h1 { margin: 8px 0; font-size: clamp(25px, 6vw, 34px); }
+    .sub { color: #77758a; margin: 0 0 24px; }
+    .ticket {
+      min-height: 150px; display: grid; align-content: center; gap: 10px; padding: 22px;
+      border-radius: 20px; background: #f5f3ff; margin: 22px 0;
+    }
+    #result { font-size: 23px; font-weight: 750; }
+    #detail { color: #77758a; line-height: 1.7; }
+    button {
+      border: 0; border-radius: 999px; padding: 14px 25px; background: #6254d9;
+      color: white; font-size: 16px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 20px #6254d933;
+    }
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(1px); }
+    footer { margin-top: 22px; color: #aaa8b8; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="emoji" aria-hidden="true">🪄</div>
+    <h1>今天不想努力</h1>
+    <p class="sub">抽一张今日摸鱼签，给自己一点精神支持。</p>
+    <section class="ticket" aria-live="polite">
+      <div id="result">准备好接收宇宙的消息了吗？</div>
+      <div id="detail">点击下面的按钮，抽取你的今日专属签文。</div>
+    </section>
+    <button id="draw">抽取今日摸鱼签</button>
+    <footer>纯随机娱乐 · 不预测未来 · 不对工作结果负责</footer>
+  </main>
+  <script>
+    const fortunes = [
+      ["上上签 · 灵感爆棚", "今天适合把脑洞记下来，说不定真能做成一个小项目。"],
+      ["摸鱼签 · 心安理得", "休息是为了走更长的路。先认真休息十分钟。"],
+      ["效率签 · 稳扎稳打", "不要想着一次完成全部，推进一点也算胜利。"],
+      ["好运签 · 随机掉落", "今天可能遇到小惊喜，记得留意身边的好事。"],
+      ["喝水签 · 重要提醒", "你已经盯着屏幕很久了，起来喝口水吧。"],
+      ["摆烂签 · 能量不足", "允许自己慢一点，今天先完成最重要的一件事。"],
+      ["欧气签 · 幸运加载中", "把困难拆小，第一步通常没有想象中那么难。"]
+    ];
+    const button = document.querySelector("#draw");
+    button.addEventListener("click", () => {
+      const [title, detail] = fortunes[Math.floor(Math.random() * fortunes.length)];
+      document.querySelector("#result").textContent = title;
+      document.querySelector("#detail").textContent = detail;
+      button.textContent = "再抽一次";
+    });
+  </script>
+</body>
+</html>
