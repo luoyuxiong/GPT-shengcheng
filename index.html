@@ -77,7 +77,6 @@ button{font:inherit;cursor:pointer;transition:transform .2s,filter .2s}button:ho
 <script>
 const $=s=>document.querySelector(s);
 let mode="whack",score=0,plays=0,used=new Set(),current=null,gameTimer=null,gameState={};
-const $=s=>document.querySelector(s);
 const today=new Date();$("#date").textContent=today.toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"});
 const modes={whack:["🐹","手速大作战","地鼠冒头就点它！30 秒内看看你能抓到几只。"],reaction:["⚡","反应力挑战","等画面变绿，立刻点击！抢跑就要重来。"],memory:["🧠","记忆力挑战","记住亮起的顺序，再按顺序点回来。"]};
 function stats(a,b,c){return '<div class="game-stats"><div class="game-stat">得分<b>'+a+'</b></div><div class="game-stat">时间 / 关卡<b>'+b+'</b></div><div class="game-stat">最佳记录<b>'+c+'</b></div></div>'}
