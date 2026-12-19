@@ -79,29 +79,33 @@ function pick(n){const d=data[mode],choice=d.cards[n],r=d.results[Math.floor(Mat
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));renderMode()}));
 $("#reset").addEventListener("click",()=>{streak=0;renderMode()});
 $("#share").addEventListener("click",async()=>{if(!current){$("#share").textContent="先抽一张卡";setTimeout(()=>$("#share").textContent="复制结果",1200);return}const s="【摸鱼研究所】"+current.title+"\n"+current.text+"\n"+current.tag+" · 我选了"+current.choice;try{await navigator.clipboard.writeText(s);$("#share").textContent="复制成功 ✓"}catch{$("#share").textContent="复制失败"}setTimeout(()=>$("#share").textContent="复制结果",1500)});
-// 鼠标粒子尾迹：仅响应真实鼠标/触控笔移动，不依赖设备的 hover 媒体查询
+// 鼠标粒子尾迹：使用独立 DOM 粒子，确保显示在所有页面元素上方
 (()=>{
- const canvas=$("#particleCanvas"),ctx=canvas&&canvas.getContext("2d");
- if(!ctx||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- let w=0,h=0,dpr=1,particles=[],lastSpawn=0,raf=0;
- const resize=()=>{dpr=Math.min(window.devicePixelRatio||1,2);w=window.innerWidth;h=window.innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)};
- resize();window.addEventListener("resize",resize,{passive:true});
- window.addEventListener("pointermove",e=>{
-  if(e.pointerType!=="mouse"&&e.pointerType!=="pen")return;
-  const now=performance.now();if(now-lastSpawn<8)return;lastSpawn=now;
-  const count=Math.min(4,Math.max(1,Math.ceil(Math.hypot(e.movementX||0,e.movementY||0)/9)));
-  for(let i=0;i<count;i++)particles.push({x:e.clientX+(Math.random()-.5)*7,y:e.clientY+(Math.random()-.5)*7,vx:(Math.random()-.5)*1.3,vy:(Math.random()-.5)*1.3-.3,life:1,size:Math.random()*2.8+1,hue:Math.random()>.5?270:172});
-  if(particles.length>150)particles.splice(0,particles.length-150);
-  if(!raf)raf=requestAnimationFrame(draw);
- },{passive:true});
- function draw(){raf=0;ctx.clearRect(0,0,w,h);
-  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.01;p.life-=.016;
-   if(p.life<=0){particles.splice(i,1);continue}
-   ctx.globalAlpha=p.life*.9;ctx.fillStyle="hsla("+p.hue+",100%,80%,1)";ctx.shadowBlur=16;ctx.shadowColor="hsla("+p.hue+",100%,72%,1)";
-   ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);ctx.fill();
+ let last=0;
+ const colors=["#c9a2ff","#9b7aff","#75f3df","#b9fff0"];
+ window.addEventListener("mousemove",e=>{
+  const now=performance.now();
+  if(now-last<14)return;
+  last=now;
+  const amount=2+(Math.random()*2|0);
+  for(let i=0;i<amount;i++){
+   const p=document.createElement("span");
+   const color=colors[Math.random()*colors.length|0];
+   const size=4+Math.random()*5;
+   p.setAttribute("aria-hidden","true");
+   p.style.cssText="position:fixed;left:"+(e.clientX+(Math.random()-.5)*12)+"px;top:"+(e.clientY+(Math.random()-.5)*12)+"px;width:"+size+"px;height:"+size+"px;border-radius:50%;background:"+color+";box-shadow:0 0 8px "+color+",0 0 18px "+color+";pointer-events:none;z-index:2147483647;transform:translate(-50%,-50%);";
+   document.body.appendChild(p);
+   const dx=(Math.random()-.5)*55,dy=12+Math.random()*48;
+   if(p.animate){
+    const a=p.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(0)",opacity:0}],{duration:480+Math.random()*320,easing:"cubic-bezier(.18,.67,.35,1)"});
+    a.onfinish=()=>p.remove();
+   }else{
+    p.style.transition="transform .7s ease-out,opacity .7s ease-out";
+    requestAnimationFrame(()=>{p.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(0)";p.style.opacity="0"});
+    setTimeout(()=>p.remove(),800);
+   }
   }
-  ctx.globalAlpha=1;ctx.shadowBlur=0;if(particles.length)raf=requestAnimationFrame(draw);
- }
+ },{passive:true});
 })();
 renderMode();
 </script></body></html>
