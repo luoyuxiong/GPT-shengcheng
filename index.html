@@ -160,22 +160,31 @@ function setWeatherMood(code,temp,city){
  if(city)$("#weatherCity").textContent=city;
 }
 async function loadWeather(){
- $("#weatherText").textContent="正在获取大概位置…";
- $("#weatherPanda").innerHTML=pandaSvg("neutral");
+ const text=$("#weatherText"),panda=$("#weatherPanda");
+ text.textContent="正在获取大概位置…";panda.innerHTML=pandaSvg("neutral");
  try{
-  // 通过 IP 获取城市级大概位置，不申请浏览器精确定位权限
-  const locRes=await fetch("https://ipapi.co/json/");
-  if(!locRes.ok)throw new Error("location");
-  const loc=await locRes.json();
-  if(!loc.latitude||!loc.longitude)throw new Error("location");
+  // IP 城市级定位：主服务失败时自动切换备用服务
+  let loc=null;
+  try{
+   const r=await fetch("https://ipwho.is/");
+   if(r.ok){const d=await r.json();if(d.success&&Number.isFinite(Number(d.latitude))&&Number.isFinite(Number(d.longitude)))loc={latitude:Number(d.latitude),longitude:Number(d.longitude),city:d.city,region:d.region};}
+  }catch(e){}
+  if(!loc){
+   const r=await fetch("https://ipapi.co/json/");
+   if(r.ok){const d=await r.json();if(Number.isFinite(Number(d.latitude))&&Number.isFinite(Number(d.longitude)))loc={latitude:Number(d.latitude),longitude:Number(d.longitude),city:d.city,region:d.region};}
+  }
+  if(!loc)throw new Error("无法识别大概位置");
+  const url="https://api.open-meteo.com/v1/forecast?latitude="+loc.latitude+"&longitude="+loc.longitude+"&current=temperature_2m,weather_code&timezone=auto";
+  const r=await fetch(url);
+  if(!r.ok)throw new Error("天气服务暂不可用");
+  const d=await r.json();
+  if(!d.current||typeof d.current.weather_code!=="number"||typeof d.current.temperature_2m!=="number")throw new Error("天气数据格式异常");
   const city=[loc.city,loc.region].filter(Boolean).join(" · ")||"当地天气";
-  const weatherRes=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+encodeURIComponent(loc.latitude)+"&longitude="+encodeURIComponent(loc.longitude)+"&current=temperature_2m,weather_code&timezone=auto");
-  if(!weatherRes.ok)throw new Error("weather");
-  const data=await weatherRes.json();
-  setWeatherMood(data.current.weather_code,data.current.temperature_2m,city);
+  setWeatherMood(d.current.weather_code,d.current.temperature_2m,city);
  }catch(e){
-  $("#weatherText").textContent="暂时无法获取天气";
-  $("#weatherPanda").innerHTML=pandaSvg("neutral");
+  text.textContent="天气暂不可用";
+  panda.innerHTML=pandaSvg("neutral");
+  console.warn("天气获取失败：",e);
  }
 }
 loadWeather();
