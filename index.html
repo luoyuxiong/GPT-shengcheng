@@ -1,144 +1,79 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#100d25">
-  <title>摸鱼研究所 · 今日好运签</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap');
-    :root { font-family: "DM Sans","Noto Sans SC",system-ui,sans-serif; color:#f8f5ff; background:#100d25; }
-    * { box-sizing:border-box; }
-    body {
-      margin:0; min-height:100vh; overflow-x:hidden; display:grid; place-items:center; padding:32px 18px;
-      background:
-        radial-gradient(ellipse at 18% 12%, #583b9b55 0, transparent 38%),
-        radial-gradient(ellipse at 85% 78%, #155c7950 0, transparent 38%),
-        linear-gradient(145deg,#100d25 0%,#17112f 55%,#0b1728 100%);
-    }
-    body::before,body::after { content:""; position:fixed; width:320px;height:320px;border-radius:50%;filter:blur(85px);opacity:.22;pointer-events:none; }
-    body::before { background:#a45bff;top:-170px;right:-90px; }
-    body::after { background:#26d6c5;bottom:-190px;left:-100px; }
-    .stars { position:fixed;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(2px 2px at 20px 30px,#fff 45%,transparent),radial-gradient(1px 1px at 90px 110px,#c7b9ff 45%,transparent),radial-gradient(1.5px 1.5px at 160px 70px,#fff 45%,transparent);background-size:190px 160px;mask-image:linear-gradient(to bottom,#000,transparent 95%); }
-    .wrap { width:min(100%,560px);position:relative;z-index:1; }
-    header { text-align:center;margin-bottom:24px; }
-    .eyebrow { display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #ffffff20;border-radius:99px;background:#ffffff0a;color:#c9b9ff;font-size:11px;letter-spacing:2px;font-weight:800; }
-    .live-dot { width:7px;height:7px;border-radius:50%;background:#67f5c3;box-shadow:0 0 12px #67f5c3; }
-    h1 { margin:16px 0 8px;font-size:clamp(34px,8vw,48px);line-height:1.15;font-weight:900;letter-spacing:-1.8px;background:linear-gradient(100deg,#fff 15%,#d9c5ff 55%,#83f4df 100%);-webkit-background-clip:text;background-clip:text;color:transparent; }
-    .subtitle { margin:0;color:#a8a1c4;font-size:14px; }
-    .panel { position:relative;padding:clamp(20px,5vw,32px);border:1px solid #ffffff20;border-radius:30px;background:linear-gradient(145deg,#ffffff14,#ffffff07);box-shadow:0 28px 90px #05031180,inset 0 1px #ffffff20;backdrop-filter:blur(20px); }
-    .panel::before { content:"";position:absolute;inset:1px;border-radius:29px;pointer-events:none;background:linear-gradient(135deg,#ffffff0c,transparent 35%,#9a7cff08); }
-    .topline { display:flex;justify-content:space-between;align-items:center;color:#8e87ae;font-size:11px;letter-spacing:1.5px;font-weight:700; }
-    .date { color:#c3b9e2;letter-spacing:.3px; }
-    .orb-wrap { height:130px;display:grid;place-items:center;position:relative; }
-    .orb { width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:38px;background:radial-gradient(circle at 32% 25%,#fff 0,#e7d8ff 8%,#9b70ff 38%,#5132a5 72%,#24144e 100%);box-shadow:0 0 28px #a77aff88,0 0 70px #8054ff44,inset -8px -10px 20px #170d3b88;animation:float 4s ease-in-out infinite; }
-    .orb-ring { position:absolute;width:116px;height:116px;border:1px solid #b69aff40;border-radius:50%;animation:pulse 3s ease-out infinite; }
-    .orb-ring:nth-child(2) { animation-delay:1.5s; }
-    .ticket { position:relative;overflow:hidden;text-align:center;padding:27px 22px 24px;border-radius:22px;border:1px solid #c6aaff35;background:linear-gradient(145deg,#312454cc,#1a2342dd);box-shadow:inset 0 1px #ffffff14; }
-    .ticket::after { content:"✦";position:absolute;right:18px;top:12px;color:#d9c5ff55;font-size:22px; }
-    .ticket-label { color:#a99bcf;font-size:10px;font-weight:800;letter-spacing:3px; }
-    #result { margin:12px 0 9px;font-size:clamp(23px,5vw,30px);font-weight:900;letter-spacing:.3px;color:#fff; }
-    #detail { max-width:390px;margin:0 auto;color:#c5bfd9;font-size:14px;line-height:1.85; }
-    .ticket.reveal { animation:reveal .65s cubic-bezier(.2,.8,.2,1); }
-    .stats { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:13px; }
-    .stat { padding:13px 14px;border:1px solid #ffffff13;border-radius:16px;background:#ffffff08; }
-    .stat span { display:block;color:#8f88aa;font-size:10px;letter-spacing:1px;margin-bottom:6px; }
-    .stat strong { font-size:16px;color:#e8deff; }
-    .actions { display:flex;gap:10px;margin-top:20px; }
-    button { border:0;cursor:pointer;font:inherit;transition:transform .2s,filter .2s,background .2s; }
-    button:focus-visible { outline:3px solid #9f8aff;outline-offset:3px; }
-    button:hover { transform:translateY(-2px);filter:brightness(1.12); }
-    button:active { transform:translateY(1px) scale(.99); }
-    #draw { flex:1;padding:15px 18px;border-radius:15px;color:#21153d;font-weight:900;font-size:15px;background:linear-gradient(100deg,#d9c5ff,#a8f3df);box-shadow:0 10px 28px #9d7cff35; }
-    #copy { padding:0 18px;border-radius:15px;border:1px solid #ffffff25;color:#ddd5f2;background:#ffffff0c;font-weight:700; }
-    .history { margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#8d86a8;font-size:11px; }
-    #historyText { text-align:right;color:#c4badf;max-width:70%; }
-    footer { text-align:center;margin-top:18px;color:#716b8c;font-size:11px;line-height:1.8; }
-    @keyframes float { 0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)} }
-    @keyframes pulse { 0%{transform:scale(.75);opacity:.8}100%{transform:scale(1.35);opacity:0} }
-    @keyframes reveal { 0%{transform:translateY(8px) scale(.97);opacity:.3;filter:blur(5px)}100%{transform:translateY(0) scale(1);opacity:1;filter:blur(0)} }
-    @media(max-width:420px) { .panel{padding:18px}.actions{flex-direction:column}#copy{padding:13px}.orb-wrap{height:112px} }
-    @media(prefers-reduced-motion:reduce) { *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important} }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100d25">
+<title>摸鱼研究所 · 今日随机事件</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap');
+:root{font-family:"DM Sans","Noto Sans SC",system-ui,sans-serif;color:#f8f5ff;background:#100d25}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:30px 16px 50px;overflow-x:hidden;background:radial-gradient(ellipse at 15% 10%,#6844a955,transparent 35%),radial-gradient(ellipse at 90% 75%,#087d7950,transparent 35%),linear-gradient(145deg,#100d25,#17112f 55%,#0b1728)}
+body:before,body:after{content:"";position:fixed;width:300px;height:300px;border-radius:50%;filter:blur(90px);opacity:.22;pointer-events:none}body:before{background:#a45bff;top:-170px;right:-90px}body:after{background:#26d6c5;bottom:-190px;left:-100px}
+.stars{position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(2px 2px at 20px 30px,#fff 45%,transparent),radial-gradient(1px 1px at 90px 110px,#c7b9ff 45%,transparent),radial-gradient(1.5px 1.5px at 160px 70px,#fff 45%,transparent);background-size:190px 160px}
+.wrap{width:min(100%,650px);margin:auto;position:relative;z-index:1}header{text-align:center;margin-bottom:22px}.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid #ffffff20;border-radius:99px;background:#ffffff0a;color:#c9b9ff;font-size:11px;letter-spacing:2px;font-weight:800}.dot{width:7px;height:7px;border-radius:50%;background:#67f5c3;box-shadow:0 0 12px #67f5c3}
+h1{margin:15px 0 7px;font-size:clamp(34px,8vw,48px);line-height:1.15;font-weight:900;letter-spacing:-1.8px;background:linear-gradient(100deg,#fff 15%,#d9c5ff 55%,#83f4df);-webkit-background-clip:text;background-clip:text;color:transparent}.sub{margin:0;color:#a8a1c4;font-size:14px}
+.panel{padding:clamp(18px,4vw,30px);border:1px solid #ffffff20;border-radius:28px;background:linear-gradient(145deg,#ffffff14,#ffffff07);box-shadow:0 28px 90px #05031180,inset 0 1px #ffffff20;backdrop-filter:blur(20px)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#a9a0c9;font-size:12px}.pill{padding:7px 11px;border:1px solid #ffffff18;border-radius:99px;background:#ffffff09;color:#d9ccff;font-weight:700}.xp{height:7px;margin:12px 0 20px;background:#ffffff12;border-radius:99px;overflow:hidden}.xp span{display:block;height:100%;width:0;background:linear-gradient(90deg,#a77aff,#70efd5);border-radius:99px;transition:width .4s}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}.tab{padding:11px 7px;border:1px solid #ffffff16;border-radius:13px;background:#ffffff08;color:#aaa2c7;font-weight:800;font-size:13px}.tab.active{color:#21153d;background:linear-gradient(100deg,#d9c5ff,#a8f3df);border-color:transparent;box-shadow:0 7px 24px #9d7cff30}
+.intro{text-align:center;margin:6px 0 18px}.intro .emoji{font-size:42px;filter:drop-shadow(0 0 18px #a77aff80)}.intro h2{font-size:20px;margin:8px 0 5px}.intro p{font-size:13px;color:#aaa2c7;margin:0;line-height:1.7}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.choice{min-height:145px;padding:15px 9px;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(155deg,#ffffff13,#ffffff05);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden}.choice:before{content:"";position:absolute;inset:-60% 35% 50% -40%;background:#c5aaff18;transform:rotate(35deg)}.choice .symbol{font-size:34px;filter:drop-shadow(0 5px 12px #a77aff50)}.choice strong{font-size:13px}.choice small{font-size:10px;color:#9189ae}.choice:hover{border-color:#b69aff88;transform:translateY(-4px);background:linear-gradient(155deg,#9c7aff30,#ffffff08)}.choice:disabled{cursor:default;opacity:.7}
+.result{display:none;text-align:center;margin-top:17px;padding:22px 18px;border:1px solid #c6aaff35;border-radius:20px;background:linear-gradient(145deg,#312454cc,#1a2342dd);animation:pop .5s cubic-bezier(.2,.8,.2,1)}.result.show{display:block}.result .big{font-size:40px}.result h3{font-size:23px;margin:9px 0}.result p{margin:0 auto;max-width:440px;color:#c5bfd9;font-size:14px;line-height:1.85}.tag{display:inline-block;margin-top:13px;padding:6px 10px;border:1px solid #ffffff20;border-radius:99px;color:#d6c8ff;font-size:11px}
+.actions{display:flex;gap:10px;margin-top:17px}.primary,.secondary{padding:13px 17px;border-radius:14px;font-weight:900}.primary{flex:1;color:#21153d;background:linear-gradient(100deg,#d9c5ff,#a8f3df);box-shadow:0 9px 25px #9d7cff30}.secondary{border:1px solid #ffffff25;color:#ddd5f2;background:#ffffff0c}
+.achievements{display:flex;flex-wrap:wrap;gap:8px;margin-top:17px}.badge{padding:7px 10px;border:1px solid #ffffff16;border-radius:11px;background:#ffffff08;color:#8e87ae;font-size:11px}.badge.on{color:#d7ffef;border-color:#67f5c355;background:#67f5c310}
+footer{text-align:center;margin-top:17px;color:#716b8c;font-size:11px;line-height:1.8}
+button{font:inherit;cursor:pointer;transition:transform .2s,filter .2s}button:hover{filter:brightness(1.12)}button:active{transform:scale(.98)}button:focus-visible{outline:3px solid #9f8aff;outline-offset:3px}
+@keyframes pop{0%{opacity:0;transform:translateY(12px) scale(.96);filter:blur(4px)}100%{opacity:1;transform:none;filter:none}}
+@media(max-width:480px){.cards{gap:7px}.choice{min-height:128px;padding:11px 5px}.choice .symbol{font-size:29px}.choice strong{font-size:12px}.actions{flex-direction:column}.secondary{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition:none!important}}
+</style>
 </head>
-<body>
-  <div class="stars" aria-hidden="true"></div>
-  <main class="wrap">
-    <header>
-      <div class="eyebrow"><i class="live-dot"></i> GPT FUN LAB · VOL. 001</div>
-      <h1>今天不想努力</h1>
-      <p class="subtitle">宇宙信号已接入，来抽取你的今日摸鱼签。</p>
-    </header>
-    <section class="panel">
-      <div class="topline"><span>DAILY FORTUNE</span><span class="date" id="date"></span></div>
-      <div class="orb-wrap" aria-hidden="true"><div class="orb-ring"></div><div class="orb-ring"></div><div class="orb">✦</div></div>
-      <div class="ticket" id="ticket" aria-live="polite">
-        <div class="ticket-label">✧ YOUR MESSAGE FROM THE UNIVERSE ✧</div>
-        <div id="result">今日好运，正在加载</div>
-        <div id="detail">点击下方按钮，让宇宙给你一点小小的精神支持。</div>
-      </div>
-      <div class="stats">
-        <div class="stat"><span>LUCKY NUMBER · 幸运数字</span><strong id="number">—</strong></div>
-        <div class="stat"><span>LUCKY COLOR · 幸运颜色</span><strong id="color">—</strong></div>
-      </div>
-      <div class="actions">
-        <button id="draw">✦ 抽取今日摸鱼签</button>
-        <button id="copy" title="复制今日签文">复制签文</button>
-      </div>
-      <div class="history"><span>RECENT SIGNAL · 最近一次抽签</span><span id="historyText">还没有抽签记录</span></div>
-    </section>
-    <footer>纯随机娱乐 · 不预测未来 · 不对工作结果负责<br>记得喝水、休息，也记得给自己一点掌声。</footer>
-  </main>
-  <script>
-    const fortunes = [
-      ["上上签 · 灵感爆棚", "今天适合把脑洞记下来，说不定真能做成一个小项目。"],
-      ["摸鱼签 · 心安理得", "休息是为了走更长的路。先认真休息十分钟。"],
-      ["效率签 · 稳扎稳打", "不要想着一次完成全部，推进一点也算胜利。"],
-      ["好运签 · 随机掉落", "今天可能遇到小惊喜，记得留意身边的好事。"],
-      ["喝水签 · 重要提醒", "你已经盯着屏幕很久了，起来喝口水吧。"],
-      ["摆烂签 · 能量不足", "允许自己慢一点，今天先完成最重要的一件事。"],
-      ["欧气签 · 幸运加载中", "把困难拆小，第一步通常没有想象中那么难。"],
-      ["社交签 · 人缘在线", "给很久没联系的朋友发个表情包，可能会收获好心情。"],
-      ["创意签 · 脑洞大开", "试试用一个完全不同的方法解决老问题。"],
-      ["休息签 · 电量补充", "暂停不是退步，给大脑一点自由呼吸的空间。"]
-    ];
-    const colors = ["星云紫", "薄荷青", "月光银", "日落橙", "奶油黄", "极光绿", "玫瑰粉"];
-    const $ = (selector) => document.querySelector(selector);
-    const now = new Date();
-    $("#date").textContent = now.toLocaleDateString("zh-CN", {year:"numeric",month:"long",day:"numeric"});
-    let currentFortune = null;
-
-    $("#draw").addEventListener("click", () => {
-      const [title, detail] = fortunes[Math.floor(Math.random() * fortunes.length)];
-      const number = 1 + Math.floor(Math.random() * 99);
-      const color = colors[Math.floor(Math.random() * colors.length)];
-      currentFortune = {title, detail, number, color};
-      $("#result").textContent = title;
-      $("#detail").textContent = detail;
-      $("#number").textContent = number;
-      $("#color").textContent = color;
-      $("#historyText").textContent = title;
-      $("#ticket").classList.remove("reveal");
-      void $("#ticket").offsetWidth;
-      $("#ticket").classList.add("reveal");
-      $("#draw").textContent = "✦ 再抽一次";
-    });
-
-    $("#copy").addEventListener("click", async () => {
-      if (!currentFortune) {
-        $("#detail").textContent = "先抽一张签，再把今日好运分享出去吧。";
-        return;
-      }
-      const text = `【${currentFortune.title}】\n${currentFortune.detail}\n幸运数字：${currentFortune.number} · 幸运颜色：${currentFortune.color}`;
-      try {
-        await navigator.clipboard.writeText(text);
-        $("#copy").textContent = "已复制 ✓";
-        setTimeout(() => $("#copy").textContent = "复制签文", 1600);
-      } catch {
-        $("#copy").textContent = "复制失败";
-        setTimeout(() => $("#copy").textContent = "复制签文", 1600);
-      }
-    });
-  </script>
-</body>
-</html>
+<body><div class="stars"></div><main class="wrap">
+<header><div class="eyebrow"><i class="dot"></i> GPT FUN LAB · VOL. 002</div><h1>摸鱼研究所</h1><p class="sub">人生已经够严肃了，来点随机的快乐吧。</p></header>
+<section class="panel">
+<div class="bar"><span id="date">DAILY RANDOM EVENT</span><span class="pill">⭐ <b id="score">0</b> 好运积分</span></div>
+<div class="xp"><span id="xpbar"></span></div>
+<nav class="tabs" aria-label="游戏模式"><button class="tab active" data-mode="fortune">🔮 今日抽签</button><button class="tab" data-mode="excuse">🫠 离谱借口</button><button class="tab" data-mode="quest">🎯 今日任务</button></nav>
+<div class="intro"><div class="emoji" id="modeEmoji">🌌</div><h2 id="modeTitle">选一张命运卡牌</h2><p id="modeDesc">别想太多，凭第一直觉选。宇宙已经替你随机安排好了。</p></div>
+<div class="cards" id="cards">
+<button class="choice" data-pick="0"><span class="symbol">🌙</span><strong>月亮牌</strong><small>看起来很神秘</small></button>
+<button class="choice" data-pick="1"><span class="symbol">🪐</span><strong>行星牌</strong><small>感觉有点靠谱</small></button>
+<button class="choice" data-pick="2"><span class="symbol">☄️</span><strong>流星牌</strong><small>赌一把运气</small></button>
+</div>
+<div class="result" id="result" aria-live="polite"><div class="big" id="resultEmoji">✨</div><h3 id="resultTitle">你的结果</h3><p id="resultText"></p><span class="tag" id="resultTag"></span></div>
+<div class="actions"><button class="primary" id="reset">重新洗牌 ↻</button><button class="secondary" id="share">复制结果</button></div>
+<div class="achievements"><span class="badge" id="a1">🔒 初来乍到</span><span class="badge" id="a2">🔒 连抽三次</span><span class="badge" id="a3">🔒 三种模式都玩过</span></div>
+</section><footer>纯随机娱乐 · 不预测未来 · 不对工作结果负责<br>今日已获得 <b id="plays">0</b> 点快乐，记得给自己一点掌声。</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const data={
+fortune:{emoji:"🌌",title:"选一张命运卡牌",desc:"别想太多，凭第一直觉选。宇宙已经替你随机安排好了。",cards:[["🌙","月亮牌","看起来很神秘"],["🪐","行星牌","感觉有点靠谱"],["☄️","流星牌","赌一把运气"]],results:[
+["👑","隐藏欧皇体质","今天你的运气像开了会员。适合做一件拖了很久的小事，说不定顺得离谱。","今日评级：欧气爆棚"],
+["🧋","摸鱼天选之人","你的大脑正在提醒你：先补充能量，再拯救世界。摸鱼可以，别忘了喝水。","今日评级：合理摆烂"],
+["💡","灵感突然袭击","一个奇怪的想法可能正是突破口。先记下来，别急着否定自己。","今日评级：脑洞大开"],
+["🧧","好运正在派送","今天适合给自己一点奖励。哪怕只是一杯喜欢的饮料，也算认真生活。","今日评级：喜气洋洋"],
+["🐈","猫系生存法则","保持优雅，拒绝内耗。能用一个表情包解决的事，就不要写八百字。","今日评级：松弛感满分"]
+]},
+excuse:{emoji:"🫠",title:"抽一个今日专属借口",desc:"工作太多？脑子短路？来看看宇宙今天给你准备了什么神奇理由。",cards:[["🧠","脑回路牌","让逻辑暂时下线"],["🛸","外星信号牌","理由越怪越合理"],["🐢","慢动作牌","主打一个稳住"]],results:[
+["🧠","我的灵感正在云端同步","刚才不是没回复，是我的灵感正在跨设备同步，网络稍微有点延迟。","借口等级：一本正经"],
+["🛸","刚刚接收到宇宙信号","我需要先确认一下这条宇宙级消息，避免影响地球项目进度。","借口等级：离谱但礼貌"],
+["🐢","我在进行深度思考","不是进度慢，是我正在对方案进行多维度、沉浸式、慢速优化。","借口等级：职场话术"],
+["☕","咖啡还没完成启动","我的身体已经到岗，但灵魂还在加载。预计马上恢复服务。","借口等级：诚实一点"],
+["📡","信号被猫咪拦截了","刚刚发生了一次不可抗力的猫咪干扰事件，现在通信已恢复。","借口等级：不可验证"]
+]},
+quest:{emoji:"🎯",title:"抽取你的今日迷你任务",desc:"不用完成宏大目标，完成一件小事就算今天赢了。",cards:[["⚡","快速任务","五分钟就能搞定"],["🌱","治愈任务","给自己一点奖励"],["🎲","随机任务","接受未知挑战"]],results:[
+["🚰","喝一大杯水","现在就站起来，去喝一杯水。完成后你就是今天最会照顾自己的人。","奖励：+20 快乐值"],
+["🧹","清理一个小角落","整理桌面、清空下载文件夹，或者删掉三个没用的截图。","奖励：+30 清爽值"],
+["💬","给朋友发个消息","给一个想到的人发一句问候，不需要长篇大论。","奖励：+25 温暖值"],
+["🚶","离开座位走一走","站起来活动两分钟，看看窗外，让眼睛和大脑都透口气。","奖励：+20 生命值"],
+["✨","完成最小的一步","选一件拖延的事，只做它的第一步。做完就可以给自己鼓掌。","奖励：+50 勇气值"]
+]}
+};
+let mode="fortune",score=0,plays=0,streak=0,used=new Set(),current=null;
+const today=new Date();$("#date").textContent=today.toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"});
+function renderMode(){const d=data[mode];$("#modeEmoji").textContent=d.emoji;$("#modeTitle").textContent=d.title;$("#modeDesc").textContent=d.desc;$("#result").classList.remove("show");$("#cards").innerHTML=d.cards.map((c,i)=>'<button class="choice" data-pick="'+i+'"><span class="symbol">'+c[0]+'</span><strong>'+c[1]+'</strong><small>'+c[2]+'</small></button>').join("");$("#cards").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>pick(Number(b.dataset.pick))));}
+function pick(n){const d=data[mode],choice=d.cards[n],r=d.results[Math.floor(Math.random()*d.results.length)];current={mode:mode,choice:choice[1],emoji:r[0],title:r[1],text:r[2],tag:r[3]};plays++;streak++;score+=10+Math.floor(Math.random()*21);used.add(mode);$("#resultEmoji").textContent=r[0];$("#resultTitle").textContent=r[1];$("#resultText").textContent=r[2];$("#resultTag").textContent=r[3]+" · 你选了"+choice[1];$("#result").classList.remove("show");void $("#result").offsetWidth;$("#result").classList.add("show");$("#score").textContent=score;$("#plays").textContent=plays;$("#xpbar").style.width=(score%100)+"%";$("#cards").querySelectorAll("button").forEach(b=>b.disabled=true);$("#a1").textContent="🔓 初来乍到";$("#a1").classList.add("on");if(streak>=3){$("#a2").textContent="🏆 连抽三次";$("#a2").classList.add("on")}if(used.size===3){$("#a3").textContent="🌈 三界通关";$("#a3").classList.add("on")}}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));renderMode()}));
+$("#reset").addEventListener("click",()=>{streak=0;renderMode()});
+$("#share").addEventListener("click",async()=>{if(!current){$("#share").textContent="先抽一张卡";setTimeout(()=>$("#share").textContent="复制结果",1200);return}const s="【摸鱼研究所】"+current.title+"\n"+current.text+"\n"+current.tag+" · 我选了"+current.choice;try{await navigator.clipboard.writeText(s);$("#share").textContent="复制成功 ✓"}catch{$("#share").textContent="复制失败"}setTimeout(()=>$("#share").textContent="复制结果",1500)});
+renderMode();
+</script></body></html>
