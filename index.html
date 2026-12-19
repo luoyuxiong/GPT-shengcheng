@@ -42,6 +42,11 @@ button{font:inherit;cursor:pointer;transition:transform .2s,filter .2s}button:ho
 @keyframes pop{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
 @media(max-width:390px){body{padding:14px 10px 35px}.wrap{padding:8px;border-radius:30px}header{padding-top:125px}.info-grid{grid-template-columns:105px 1fr;gap:9px}.panel{padding:15px}.choice{min-height:105px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition:none!important}}
+
+.game-stats{display:flex;justify-content:space-between;gap:8px;margin:0 0 12px}.game-stat{flex:1;padding:9px;border-radius:12px;background:#ededed;box-shadow:inset 2px 2px 4px #d5d5d5,inset -2px -2px 4px #fff;text-align:center;color:#8b8490;font-size:11px}.game-stat b{display:block;color:#514b59;font-size:20px;margin-top:2px}
+.mole-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.mole{height:78px;border:0;border-radius:16px;background:linear-gradient(145deg,#e5e5e5,#f6f6f6);box-shadow:inset 3px 3px 6px #d0d0d0,inset -3px -3px 6px #fff;font-size:34px}.mole.up{background:linear-gradient(145deg,#f7e2ec,#fff);box-shadow:3px 3px 7px #d5c8d0,-3px -3px 7px #fff}
+.reaction-box{min-height:190px;display:grid;place-items:center;border:0;border-radius:20px;background:#e8e8e8;box-shadow:inset 4px 4px 9px #ccc,inset -4px -4px 9px #fff;color:#777;font-size:16px;text-align:center;padding:20px}.reaction-box.ready{background:linear-gradient(135deg,#c9f0dd,#e2f7ed);color:#36815e}.reaction-box.wait{background:linear-gradient(135deg,#f4c7ce,#f8e1e4);color:#a94c60}
+.memory-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:290px;margin:0 auto}.memory-pad{height:105px;border:0;border-radius:20px;background:#ddd;box-shadow:5px 5px 10px #ccc,-5px -5px 10px #fff;opacity:.8}.memory-pad.lit{opacity:1;filter:brightness(1.2);transform:scale(.96);box-shadow:0 0 22px currentColor}.memory-pad:nth-child(1){background:#eaa9bf;color:#eaa9bf}.memory-pad:nth-child(2){background:#a9c9ed;color:#a9c9ed}.memory-pad:nth-child(3){background:#a9dfc9;color:#a9dfc9}.memory-pad:nth-child(4){background:#c8b0e8;color:#c8b0e8}
 </style>
 </head>
 <body><canvas id="ambientParticles" aria-hidden="true"></canvas><main class="wrap">
@@ -62,50 +67,30 @@ button{font:inherit;cursor:pointer;transition:transform .2s,filter .2s}button:ho
 <section class="panel">
 <div class="bar"><span id="date">DAILY RANDOM EVENT</span><span class="pill">⭐ <b id="score">0</b> 好运积分</span></div>
 <div class="xp"><span id="xpbar"></span></div>
-<nav class="tabs" aria-label="游戏模式"><button class="tab active" data-mode="fortune">🔮 今日抽签</button><button class="tab" data-mode="excuse">🫠 离谱借口</button><button class="tab" data-mode="quest">🎯 今日任务</button></nav>
-<div class="intro"><div class="emoji" id="modeEmoji">🌌</div><h2 id="modeTitle">选一张命运卡牌</h2><p id="modeDesc">别想太多，凭第一直觉选。宇宙已经替你随机安排好了。</p></div>
-<div class="cards" id="cards">
-<button class="choice" data-pick="0"><span class="symbol">🌙</span><strong>月亮牌</strong><small>看起来很神秘</small></button>
-<button class="choice" data-pick="1"><span class="symbol">🪐</span><strong>行星牌</strong><small>感觉有点靠谱</small></button>
-<button class="choice" data-pick="2"><span class="symbol">☄️</span><strong>流星牌</strong><small>赌一把运气</small></button>
-</div>
-<div class="result" id="result" aria-live="polite"><div class="big" id="resultEmoji">✨</div><h3 id="resultTitle">你的结果</h3><p id="resultText"></p><span class="tag" id="resultTag"></span></div>
-<div class="actions"><button class="primary" id="reset">重新洗牌 ↻</button><button class="secondary" id="share">复制结果</button></div>
-<div class="achievements"><span class="badge" id="a1">🔒 初来乍到</span><span class="badge" id="a2">🔒 连抽三次</span><span class="badge" id="a3">🔒 三种模式都玩过</span></div>
-</section><footer>纯随机娱乐 · 不预测未来 · 不对工作结果负责<br>今日已获得 <b id="plays">0</b> 点快乐，记得给自己一点掌声。</footer>
+<nav class="tabs" aria-label="小游戏"><button class="tab active" data-mode="whack">🐹 打地鼠</button><button class="tab" data-mode="reaction">⚡ 反应挑战</button><button class="tab" data-mode="memory">🧠 记忆挑战</button></nav>
+<div class="intro"><div class="emoji" id="modeEmoji">🐹</div><h2 id="modeTitle">手速大作战</h2><p id="modeDesc">地鼠冒头就点它！30 秒内看看你能抓到几只。</p></div>
+<div id="gameArea"></div>
+<div class="result" id="result" aria-live="polite"><div class="big" id="resultEmoji">🏆</div><h3 id="resultTitle">挑战完成</h3><p id="resultText"></p><span class="tag" id="resultTag"></span></div>
+<div class="actions"><button class="primary" id="reset">开始游戏 ↻</button><button class="secondary" id="share">复制成绩</button></div>
+<div class="achievements"><span class="badge" id="a1">🔒 初次挑战</span><span class="badge" id="a2">🔒 连续得分</span><span class="badge" id="a3">🔒 三项全能</span></div><footer>纯随机娱乐 · 不预测未来 · 不对工作结果负责<br>今日已获得 <b id="plays">0</b> 点快乐，记得给自己一点掌声。</footer>
 </main>
 <script>
 const $=s=>document.querySelector(s);
-const data={
-fortune:{emoji:"🌌",title:"选一张命运卡牌",desc:"别想太多，凭第一直觉选。宇宙已经替你随机安排好了。",cards:[["🌙","月亮牌","看起来很神秘"],["🪐","行星牌","感觉有点靠谱"],["☄️","流星牌","赌一把运气"]],results:[
-["👑","隐藏欧皇体质","今天你的运气像开了会员。适合做一件拖了很久的小事，说不定顺得离谱。","今日评级：欧气爆棚"],
-["🧋","摸鱼天选之人","你的大脑正在提醒你：先补充能量，再拯救世界。摸鱼可以，别忘了喝水。","今日评级：合理摆烂"],
-["💡","灵感突然袭击","一个奇怪的想法可能正是突破口。先记下来，别急着否定自己。","今日评级：脑洞大开"],
-["🧧","好运正在派送","今天适合给自己一点奖励。哪怕只是一杯喜欢的饮料，也算认真生活。","今日评级：喜气洋洋"],
-["🐈","猫系生存法则","保持优雅，拒绝内耗。能用一个表情包解决的事，就不要写八百字。","今日评级：松弛感满分"]
-]},
-excuse:{emoji:"🫠",title:"抽一个今日专属借口",desc:"工作太多？脑子短路？来看看宇宙今天给你准备了什么神奇理由。",cards:[["🧠","脑回路牌","让逻辑暂时下线"],["🛸","外星信号牌","理由越怪越合理"],["🐢","慢动作牌","主打一个稳住"]],results:[
-["🧠","我的灵感正在云端同步","刚才不是没回复，是我的灵感正在跨设备同步，网络稍微有点延迟。","借口等级：一本正经"],
-["🛸","刚刚接收到宇宙信号","我需要先确认一下这条宇宙级消息，避免影响地球项目进度。","借口等级：离谱但礼貌"],
-["🐢","我在进行深度思考","不是进度慢，是我正在对方案进行多维度、沉浸式、慢速优化。","借口等级：职场话术"],
-["☕","咖啡还没完成启动","我的身体已经到岗，但灵魂还在加载。预计马上恢复服务。","借口等级：诚实一点"],
-["📡","信号被猫咪拦截了","刚刚发生了一次不可抗力的猫咪干扰事件，现在通信已恢复。","借口等级：不可验证"]
-]},
-quest:{emoji:"🎯",title:"抽取你的今日迷你任务",desc:"不用完成宏大目标，完成一件小事就算今天赢了。",cards:[["⚡","快速任务","五分钟就能搞定"],["🌱","治愈任务","给自己一点奖励"],["🎲","随机任务","接受未知挑战"]],results:[
-["🚰","喝一大杯水","现在就站起来，去喝一杯水。完成后你就是今天最会照顾自己的人。","奖励：+20 快乐值"],
-["🧹","清理一个小角落","整理桌面、清空下载文件夹，或者删掉三个没用的截图。","奖励：+30 清爽值"],
-["💬","给朋友发个消息","给一个想到的人发一句问候，不需要长篇大论。","奖励：+25 温暖值"],
-["🚶","离开座位走一走","站起来活动两分钟，看看窗外，让眼睛和大脑都透口气。","奖励：+20 生命值"],
-["✨","完成最小的一步","选一件拖延的事，只做它的第一步。做完就可以给自己鼓掌。","奖励：+50 勇气值"]
-]}
-};
-let mode="fortune",score=0,plays=0,streak=0,used=new Set(),current=null;
+let mode="whack",score=0,plays=0,used=new Set(),current=null,gameTimer=null,gameState={};
+const $=s=>document.querySelector(s);
 const today=new Date();$("#date").textContent=today.toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"});
-function renderMode(){const d=data[mode];$("#modeEmoji").textContent=d.emoji;$("#modeTitle").textContent=d.title;$("#modeDesc").textContent=d.desc;$("#result").classList.remove("show");$("#cards").innerHTML=d.cards.map((c,i)=>'<button class="choice" data-pick="'+i+'"><span class="symbol">'+c[0]+'</span><strong>'+c[1]+'</strong><small>'+c[2]+'</small></button>').join("");$("#cards").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>pick(Number(b.dataset.pick))));}
-function pick(n){const d=data[mode],choice=d.cards[n],r=d.results[Math.floor(Math.random()*d.results.length)];current={mode:mode,choice:choice[1],emoji:r[0],title:r[1],text:r[2],tag:r[3]};plays++;streak++;score+=10+Math.floor(Math.random()*21);used.add(mode);$("#resultEmoji").textContent=r[0];$("#resultTitle").textContent=r[1];$("#resultText").textContent=r[2];$("#resultTag").textContent=r[3]+" · 你选了"+choice[1];$("#result").classList.remove("show");void $("#result").offsetWidth;$("#result").classList.add("show");$("#score").textContent=score;$("#plays").textContent=plays;$("#xpbar").style.width=(score%100)+"%";$("#cards").querySelectorAll("button").forEach(b=>b.disabled=true);$("#a1").textContent="🔓 初来乍到";$("#a1").classList.add("on");if(streak>=3){$("#a2").textContent="🏆 连抽三次";$("#a2").classList.add("on")}if(used.size===3){$("#a3").textContent="🌈 三界通关";$("#a3").classList.add("on")}}
+const modes={whack:["🐹","手速大作战","地鼠冒头就点它！30 秒内看看你能抓到几只。"],reaction:["⚡","反应力挑战","等画面变绿，立刻点击！抢跑就要重来。"],memory:["🧠","记忆力挑战","记住亮起的顺序，再按顺序点回来。"]};
+function stats(a,b,c){return '<div class="game-stats"><div class="game-stat">得分<b>'+a+'</b></div><div class="game-stat">时间 / 关卡<b>'+b+'</b></div><div class="game-stat">最佳记录<b>'+c+'</b></div></div>'}
+function clearGame(){if(gameTimer)clearTimeout(gameTimer);gameTimer=null;$("#result").classList.remove("show")}
+function finish(title,desc,tag,emoji="🏆"){clearGame();current={title,desc,tag};$("#resultEmoji").textContent=emoji;$("#resultTitle").textContent=title;$("#resultText").textContent=desc;$("#resultTag").textContent=tag;$("#result").classList.add("show");plays++;$("#plays").textContent=plays;$("#a1").textContent="🔓 初次挑战";$("#a1").classList.add("on");if(score>=50){$("#a2").textContent="🔥 连续得分";$("#a2").classList.add("on")}if(used.size===3){$("#a3").textContent="🌈 三项全能";$("#a3").classList.add("on")}}
+function renderMode(){clearGame();const m=modes[mode];$("#modeEmoji").textContent=m[0];$("#modeTitle").textContent=m[1];$("#modeDesc").textContent=m[2];$("#gameArea").innerHTML='<div class="game-stat">准备好了吗？点击下方开始挑战</div>';$("#reset").textContent="开始游戏 ↻"}
+function startWhack(){clearGame();let left=30,hit=0,active=-1;$("#gameArea").innerHTML=stats(hit,left+"秒",Math.max(0,score))+'<div class="mole-grid">'+Array.from({length:9},(_,i)=>'<button class="mole" data-hole="'+i+'">🕳️</button>').join("")+'</div>';const holes=[...document.querySelectorAll(".mole")];function spawn(){holes.forEach(x=>{x.classList.remove("up");x.textContent="🕳️"});active=Math.floor(Math.random()*9);holes[active].classList.add("up");holes[active].textContent="🐹"}holes.forEach((x,i)=>x.addEventListener("click",()=>{if(i===active&&left>0){hit++;score+=5;x.textContent="💥";x.classList.remove("up");active=-1;$("#gameArea .game-stat b").textContent=hit;}}));spawn();const tick=()=>{left--;$("#gameArea .game-stat:nth-child(2) b").textContent=left+"秒";if(left<=0){finish("抓到 "+hit+" 只地鼠！",hit>=15?"手速封神！这反应速度不去打职业可惜了。":hit>=8?"不错！地鼠已经开始害怕你了。":"地鼠今天赢麻了，再来一局找回场子！","本局得分："+hit*5+" · +"+hit*5+" 积分","🐹");return}spawn();gameTimer=setTimeout(tick,1000)};gameTimer=setTimeout(tick,1000)}
+function startReaction(){clearGame();$("#gameArea").innerHTML=stats("—","等待信号","—")+'<button class="reaction-box wait" id="reactionBox">别点我！<br>等绿色出现再点</button>';let box=$("#reactionBox"),started=performance.now();box.addEventListener("click",()=>{if(box.dataset.phase==="ready"){let ms=Math.round(performance.now()-started);score+=Math.max(5,100-Math.floor(ms/5));finish(ms+" ms",ms<220?"神级反应！快得像开了瞬移。":ms<350?"反应很快，手速在线！":"稳稳接住信号，再挑战一次冲更快。","反应时间 · "+ms+" 毫秒","⚡")}else if(box.dataset.phase==="wait"){clearGame();box.textContent="抢跑啦！点击下方重新开始";box.disabled=true;finish("太心急啦！","信号还没出现就点了，再来一次，稳住。","抢跑失败","😵")}});let delay=1800+Math.random()*3000;gameTimer=setTimeout(()=>{box.dataset.phase="ready";box.classList.remove("wait");box.classList.add("ready");box.innerHTML="现在！点击！";started=performance.now()},delay)}
+function startMemory(){clearGame();let seq=[],input=[],level=1,locked=true;const colors=["🩷","💙","💚","💜"];$("#gameArea").innerHTML=stats("0","1","—")+'<div class="memory-grid">'+colors.map((x,i)=>'<button class="memory-pad" data-pad="'+i+'" aria-label="颜色 '+(i+1)+'"></button>').join("")+'</div><p style="text-align:center;color:#999;font-size:12px;margin:12px 0" id="memoryHint">观察亮起顺序…</p>';const pads=[...document.querySelectorAll(".memory-pad")];function flash(i){pads[i].classList.add("lit");setTimeout(()=>pads[i].classList.remove("lit"),420)}function show(){locked=true;input=[];$("#memoryHint").textContent="记住顺序！";let i=0;const next=()=>{if(i>=seq.length){locked=false;$("#memoryHint").textContent="轮到你了，按顺序点击";return}flash(seq[i++]);gameTimer=setTimeout(next,650)};gameTimer=setTimeout(next,500)}function add(){seq.push(Math.floor(Math.random()*4));$("#gameArea .game-stat:nth-child(2) b").textContent=level;show()}pads.forEach((p,i)=>p.addEventListener("click",()=>{if(locked)return;flash(i);input.push(i);if(input[input.length-1]!==seq[input.length-1]){finish("差一点点！","你成功记住了 "+(level-1)+" 轮。大脑缓存已经很努力啦！","最高关卡："+level,"🧠");return}if(input.length===seq.length){score+=level*10;level++;$("#gameArea .game-stat:first-child b").textContent=score;$("#memoryHint").textContent="漂亮！准备下一轮…";setTimeout(add,650)}}));add()}
+function startGame(){used.add(mode);$("#result").classList.remove("show");if(mode==="whack")startWhack();if(mode==="reaction")startReaction();if(mode==="memory")startMemory();$("#reset").textContent="重新开始 ↻"}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));renderMode()}));
-$("#reset").addEventListener("click",()=>{streak=0;renderMode()});
-$("#share").addEventListener("click",async()=>{if(!current){$("#share").textContent="先抽一张卡";setTimeout(()=>$("#share").textContent="复制结果",1200);return}const s="【摸鱼研究所】"+current.title+"\n"+current.text+"\n"+current.tag+" · 我选了"+current.choice;try{await navigator.clipboard.writeText(s);$("#share").textContent="复制成功 ✓"}catch{$("#share").textContent="复制失败"}setTimeout(()=>$("#share").textContent="复制结果",1500)});
+$("#reset").addEventListener("click",startGame);
+$("#share").addEventListener("click",async()=>{if(!current){$("#share").textContent="先玩一局";setTimeout(()=>$("#share").textContent="复制成绩",1200);return}const s="【摸鱼研究所】"+current.title+"\n"+current.desc+"\n"+current.tag;try{await navigator.clipboard.writeText(s);$("#share").textContent="复制成功 ✓"}catch{$("#share").textContent="复制失败"}setTimeout(()=>$("#share").textContent="复制成绩",1500)});
 // 全屏缓慢飘落粒子：靠近鼠标时轻柔吸引，快速甩动时向外弹开
 (()=>{
  const canvas=$("#ambientParticles"),ctx=canvas.getContext("2d");
