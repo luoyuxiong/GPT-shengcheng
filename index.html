@@ -124,12 +124,14 @@ $("#share").addEventListener("click",async()=>{if(!current){$("#share").textCont
    p.vx*=.995;p.vy*=.998;
    if(mouse.active){
     const dx=mouse.x-p.x,dy=mouse.y-p.y,dist=Math.hypot(dx,dy)||1;
-    if(dist<155){
+    if(dist<220){
+     const proximity=1-dist/220;
      if(mouse.speed>13){
-      const force=Math.min(2.8,(mouse.speed-13)*.045)*(1-dist/155);
+      const force=Math.min(3.8,(mouse.speed-13)*.055)*proximity;
       p.vx-=mouse.vx/mouse.speed*force;p.vy-=mouse.vy/mouse.speed*force;
      }else{
-      const force=.018*(1-dist/155);
+      // 明显的磁吸效果：越靠近鼠标，吸引力越强
+      const force=.16*proximity*proximity;
       p.vx+=dx/dist*force;p.vy+=dy/dist*force;
      }
     }
