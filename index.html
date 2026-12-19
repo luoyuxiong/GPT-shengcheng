@@ -110,7 +110,7 @@ $("#share").addEventListener("click",async()=>{if(!current){$("#share").textCont
 (()=>{
  const canvas=$("#ambientParticles"),ctx=canvas.getContext("2d");
  let w=0,h=0,dpr=1,particles=[],mouse={x:-9999,y:-9999,px:-9999,py:-9999,vx:0,vy:0,speed:0,active:false};
- const count= Math.min(145,Math.max(85,Math.round(innerWidth*innerHeight/10500)));
+ const count= Math.min(290,Math.max(170,Math.round(innerWidth*innerHeight/5250)));
  const rand=(a,b)=>a+Math.random()*(b-a);
  function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);if(!particles.length){for(let i=0;i<count;i++)particles.push(make(true));}}
  function make(initial=false){return{x:rand(0,w),y:initial?rand(0,h):rand(-35,-8),vx:rand(-.18,.18),vy:rand(.28,.8),size:rand(1.7,4.1),rot:rand(0,Math.PI*2),spin:rand(-.012,.012),alpha:rand(.22,.62),hue:rand(330,350)}}
