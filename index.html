@@ -159,17 +159,24 @@ function setWeatherMood(code,temp,city){
  $("#weatherText").textContent=label+" · "+Math.round(temp)+"°C";
  if(city)$("#weatherCity").textContent=city;
 }
-function loadWeather(){
- if(!navigator.geolocation){$("#weatherText").textContent="开启定位查看天气";$("#weatherPanda").innerHTML=pandaSvg("neutral");return;}
- navigator.geolocation.getCurrentPosition(async pos=>{
-  try{
-   const {latitude,longitude}=pos.coords;
-   const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+latitude+"&longitude="+longitude+"&current=temperature_2m,weather_code&timezone=auto");
-   if(!r.ok)throw new Error("weather");
-   const d=await r.json();
-   setWeatherMood(d.current.weather_code,d.current.temperature_2m,"当地天气");
-  }catch(e){$("#weatherText").textContent="天气暂不可用";$("#weatherPanda").innerHTML=pandaSvg("neutral");}
- },()=>{$("#weatherText").textContent="开启定位查看天气";$("#weatherPanda").innerHTML=pandaSvg("neutral");},{timeout:8000,maximumAge:600000});
+async function loadWeather(){
+ $("#weatherText").textContent="正在获取大概位置…";
+ $("#weatherPanda").innerHTML=pandaSvg("neutral");
+ try{
+  // 通过 IP 获取城市级大概位置，不申请浏览器精确定位权限
+  const locRes=await fetch("https://ipapi.co/json/");
+  if(!locRes.ok)throw new Error("location");
+  const loc=await locRes.json();
+  if(!loc.latitude||!loc.longitude)throw new Error("location");
+  const city=[loc.city,loc.region].filter(Boolean).join(" · ")||"当地天气";
+  const weatherRes=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+encodeURIComponent(loc.latitude)+"&longitude="+encodeURIComponent(loc.longitude)+"&current=temperature_2m,weather_code&timezone=auto");
+  if(!weatherRes.ok)throw new Error("weather");
+  const data=await weatherRes.json();
+  setWeatherMood(data.current.weather_code,data.current.temperature_2m,city);
+ }catch(e){
+  $("#weatherText").textContent="暂时无法获取天气";
+  $("#weatherPanda").innerHTML=pandaSvg("neutral");
+ }
 }
 loadWeather();
 \nconst clockEl=$("#clock"),liveDate=$("#liveDate");
