@@ -8,7 +8,7 @@
 :root{font-family:"Noto Sans SC",system-ui,sans-serif;color:#45434a;background:#f1f1f1;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px 16px 56px;overflow-x:hidden;background:#f1f1f1}
 body:before{content:"";position:fixed;z-index:-1;inset:0;background:radial-gradient(ellipse at 50% 0%,#fff 0,transparent 56%),linear-gradient(135deg,#f5f5f5,#eaeaea)}
-.wrap{width:min(100%,440px);margin:0 auto;padding:10px;border:1px solid #fff;border-radius:38px;background:#f0f0f0;box-shadow:12px 12px 28px #d0d0d0,-12px -12px 28px #fff;position:relative;z-index:1}
+#ambientParticles{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}.wrap{width:min(100%,440px);margin:0 auto;padding:10px;border:1px solid #fff;border-radius:38px;background:#f0f0f0;box-shadow:12px 12px 28px #d0d0d0,-12px -12px 28px #fff;position:relative;z-index:1}
 header{text-align:center;margin:0 0 17px;padding:132px 22px 20px;border-radius:34px;background:#f0f0f0;box-shadow:inset 2px 2px 6px #d1d1d1,inset -2px -2px 6px #fff,7px 7px 16px #cecece,-7px -7px 16px #fff;position:relative;overflow:hidden}
 header:before{content:"";position:absolute;left:12px;right:12px;top:12px;height:155px;border-radius:27px;background:linear-gradient(105deg,#8fcaff,#d9a8ed 28%,#ffb8c9 52%,#9ee4d4 74%,#b99cff);filter:blur(17px);opacity:.9}
 header>*{position:relative} .eyebrow{display:none}
@@ -44,7 +44,7 @@ button{font:inherit;cursor:pointer;transition:transform .2s,filter .2s}button:ho
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition:none!important}}
 </style>
 </head>
-<body><main class="wrap">
+<body><canvas id="ambientParticles" aria-hidden="true"></canvas><main class="wrap">
 <header>
  <div class="eyebrow"><i class="dot"></i> A LITTLE SPACE FOR JOY</div>
  <div class="avatar">🌸</div>
@@ -106,35 +106,48 @@ function pick(n){const d=data[mode],choice=d.cards[n],r=d.results[Math.floor(Mat
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));renderMode()}));
 $("#reset").addEventListener("click",()=>{streak=0;renderMode()});
 $("#share").addEventListener("click",async()=>{if(!current){$("#share").textContent="先抽一张卡";setTimeout(()=>$("#share").textContent="复制结果",1200);return}const s="【摸鱼研究所】"+current.title+"\n"+current.text+"\n"+current.tag+" · 我选了"+current.choice;try{await navigator.clipboard.writeText(s);$("#share").textContent="复制成功 ✓"}catch{$("#share").textContent="复制失败"}setTimeout(()=>$("#share").textContent="复制结果",1500)});
-// 鼠标粒子尾迹：使用独立 DOM 粒子，确保显示在所有页面元素上方
+// 全屏缓慢飘落粒子：靠近鼠标时轻柔吸引，快速甩动时向外弹开
 (()=>{
- let last=0;
- const colors=["#c9a2ff","#9b7aff","#75f3df","#b9fff0"];
- window.addEventListener("mousemove",e=>{
-  const now=performance.now();
-  if(now-last<14)return;
-  last=now;
-  const amount=2+(Math.random()*2|0);
-  for(let i=0;i<amount;i++){
-   const p=document.createElement("span");
-   const color=colors[Math.random()*colors.length|0];
-   const size=4+Math.random()*5;
-   p.setAttribute("aria-hidden","true");
-   p.style.cssText="position:fixed;left:"+(e.clientX+(Math.random()-.5)*12)+"px;top:"+(e.clientY+(Math.random()-.5)*12)+"px;width:"+size+"px;height:"+size+"px;border-radius:50%;background:"+color+";box-shadow:0 0 8px "+color+",0 0 18px "+color+";pointer-events:none;z-index:2147483647;transform:translate(-50%,-50%);";
-   document.body.appendChild(p);
-   const dx=(Math.random()-.5)*55,dy=12+Math.random()*48;
-   if(p.animate){
-    const a=p.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},{transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(0)",opacity:0}],{duration:480+Math.random()*320,easing:"cubic-bezier(.18,.67,.35,1)"});
-    a.onfinish=()=>p.remove();
-   }else{
-    p.style.transition="transform .7s ease-out,opacity .7s ease-out";
-    requestAnimationFrame(()=>{p.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(0)";p.style.opacity="0"});
-    setTimeout(()=>p.remove(),800);
+ const canvas=$("#ambientParticles"),ctx=canvas.getContext("2d");
+ let w=0,h=0,dpr=1,particles=[],mouse={x:-9999,y:-9999,px:-9999,py:-9999,vx:0,vy:0,speed:0,active:false};
+ const count= Math.min(145,Math.max(85,Math.round(innerWidth*innerHeight/10500)));
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);if(!particles.length){for(let i=0;i<count;i++)particles.push(make(true));}}
+ function make(initial=false){return{x:rand(0,w),y:initial?rand(0,h):rand(-35,-8),vx:rand(-.18,.18),vy:rand(.28,.8),size:rand(1.7,4.1),rot:rand(0,Math.PI*2),spin:rand(-.012,.012),alpha:rand(.22,.62),hue:rand(330,350)}}
+ function pointer(e){const nx=e.clientX,ny=e.clientY;const dx=nx-mouse.px,dy=ny-mouse.py;mouse.vx=dx;mouse.vy=dy;mouse.speed=Math.hypot(dx,dy);mouse.px=mouse.x=nx;mouse.py=mouse.y=ny;mouse.active=true;}
+ window.addEventListener("pointermove",pointer,{passive:true});window.addEventListener("blur",()=>mouse.active=false);window.addEventListener("resize",resize,{passive:true});resize();
+ function frame(){
+  ctx.clearRect(0,0,w,h);
+  for(const p of particles){
+   p.vx+=Math.sin((p.y+p.x)*.006)*.002;
+   p.vy+=.0015;
+   p.vx*=.995;p.vy*=.998;
+   if(mouse.active){
+    const dx=mouse.x-p.x,dy=mouse.y-p.y,dist=Math.hypot(dx,dy)||1;
+    if(dist<155){
+     if(mouse.speed>13){
+      const force=Math.min(2.8,(mouse.speed-13)*.045)*(1-dist/155);
+      p.vx-=mouse.vx/mouse.speed*force;p.vy-=mouse.vy/mouse.speed*force;
+     }else{
+      const force=.018*(1-dist/155);
+      p.vx+=dx/dist*force;p.vy+=dy/dist*force;
+     }
+    }
    }
+   p.x+=p.vx;p.y+=p.vy;p.rot+=p.spin;
+   if(p.y>h+20||p.x<-35||p.x>w+35){Object.assign(p,make());}
+   const speed=Math.hypot(p.vx,p.vy);
+   if(speed>3.8){p.vx*=.94;p.vy*=.94;}
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+   ctx.fillStyle="hsla("+p.hue+",72%,78%,"+p.alpha+")";
+   ctx.shadowColor="rgba(235,151,190,.25)";ctx.shadowBlur=7;
+   ctx.beginPath();ctx.ellipse(0,0,p.size*.72,p.size*1.45,0,0,Math.PI*2);ctx.fill();ctx.restore();
   }
- },{passive:true});
+  mouse.speed*=.82;
+  requestAnimationFrame(frame);
+ }
+ frame();
 })();
-
 const clockEl=$("#clock"),liveDate=$("#liveDate");
 function tick(){const d=new Date();clockEl.textContent=d.toLocaleTimeString("zh-CN",{hour12:false});liveDate.textContent=d.toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"});}
 tick();setInterval(tick,1000);
