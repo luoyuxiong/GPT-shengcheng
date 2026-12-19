@@ -189,7 +189,7 @@ async function loadWeather(){
   console.warn("天气模块异常，不影响页面其他功能：",e);
  }
 }
-\nconst clockEl=$("#clock"),liveDate=$("#liveDate");
+const clockEl=$("#clock"),liveDate=$("#liveDate");
 function tick(){const d=new Date();clockEl.textContent=d.toLocaleTimeString("zh-CN",{hour12:false});liveDate.textContent=d.toLocaleDateString("zh-CN",{month:"long",day:"numeric",weekday:"long"});}
 tick();setInterval(tick,1000);
 const quotes=[
